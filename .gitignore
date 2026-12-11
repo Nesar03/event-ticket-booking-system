@@ -1,0 +1,30 @@
+# Dependencies
+node_modules/
+backend/node_modules/
+frontend/node_modules/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+!.env.test.example
+
+# Build & coverage outputs
+dist/
+build/
+coverage/
+backend/coverage/
+frontend/coverage/
+frontend/dist/
+
+# Local MongoDB data directories
+.mongo-dev-data/
+.mongo-test-data/
+backend/.mongo-dev-data/
+backend/.mongo-test-data/
+
+# Logs & OS files
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
