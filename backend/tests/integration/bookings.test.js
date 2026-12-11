@@ -293,5 +293,27 @@ describe('Ticket Booking & Cancellation API (TDD)', () => {
       const bookingDoc = await Booking.findById(bookingId);
       expect(bookingDoc.status).toBe('CONFIRMED');
     });
+
+    it('blocks deleting an event that has confirmed bookings and allows deletion after cancellation', async () => {
+      const bookRes = await request(app)
+        .post(`/api/events/${upcomingEvent.id}/book`)
+        .set('Authorization', `Bearer ${userOneToken}`)
+        .send({ tickets: 2 });
+      const bookingId = bookRes.body.data.booking.id;
+
+      const blockedDelete = await request(app)
+        .delete(`/api/events/${upcomingEvent.id}`)
+        .set('Authorization', `Bearer ${adminToken}`);
+      expect(blockedDelete.status).toBe(409);
+
+      await request(app)
+        .post(`/api/bookings/${bookingId}/cancel`)
+        .set('Authorization', `Bearer ${userOneToken}`);
+
+      const allowedDelete = await request(app)
+        .delete(`/api/events/${upcomingEvent.id}`)
+        .set('Authorization', `Bearer ${adminToken}`);
+      expect(allowedDelete.status).toBe(200);
+    });
   });
 });

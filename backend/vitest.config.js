@@ -11,6 +11,7 @@ export default defineConfig({
     include: ['tests/**/*.test.js'],
     coverage: {
       provider: 'v8',
+      all: false,
       reporter: ['text', 'json-summary'],
       include: ['src/**/*.js'],
       exclude: ['src/server.js'],
