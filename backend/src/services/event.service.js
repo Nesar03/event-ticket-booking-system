@@ -1,4 +1,5 @@
 import Event from '../models/Event.js';
+import Booking from '../models/Booking.js';
 import { AppError } from '../utils/AppError.js';
 import { escapeRegex, inrToPaise, paiseToInr } from '../utils/currency.js';
 
@@ -147,6 +148,11 @@ export async function updateEvent(id, payload) {
 }
 
 export async function deleteEvent(id) {
+  const hasConfirmedBookings = await Booking.exists({ eventId: id, status: 'CONFIRMED' });
+  if (hasConfirmedBookings) {
+    throw new AppError('Cannot delete an event that has confirmed bookings', 409);
+  }
+
   const deleted = await Event.findByIdAndDelete(id);
   if (!deleted) {
     throw new AppError('Event not found', 404);
